@@ -150,6 +150,18 @@ Setting.addToggle('disableAnalytics', {
   onChange: settingDisableAnalytics
 })
 
+Setting.addToggle('customRoadNamePrefixes', {
+  label: 'Custom road name prefixes',
+  desc: 'Comma-separated list of custom road name prefixes (overrides defaults). Example: "Main,High,First"',
+  onChange: settingCustomRoadNamePrefixes
+})
+
+Setting.addToggle('customRoadTypes', {
+  label: 'Custom road types',
+  desc: 'Comma-separated list of custom road types (overrides defaults). Example: "Street,Lane,Road"',
+  onChange: settingCustomRoadTypes
+})
+
 if (State.metadata.get('ignoreGender') !== settings?.ignoreGender) {
   settings.ignoreGender = State.metadata.get('ignoreGender')
 }
@@ -239,6 +251,24 @@ function settingDisableAnalytics () {
   if (settings.disableAnalytics !== disableAnalytics) {
     State.metadata.set('disableAnalytics', settings.disableAnalytics)
     window['ga-disable-UA-119249239-1'] = settings.disableAnalytics
+  }
+}
+
+function settingCustomRoadNamePrefixes () {
+  const customPrefixes = State.metadata.get('customRoadNamePrefixes')
+  if (settings.customRoadNamePrefixes !== customPrefixes) {
+    State.metadata.set('customRoadNamePrefixes', settings.customRoadNamePrefixes)
+    State.variables.town.customRoadNamePrefixes = settings.customRoadNamePrefixes
+    notifyOfNeedToRestart()
+  }
+}
+
+function settingCustomRoadTypes () {
+  const customTypes = State.metadata.get('customRoadTypes')
+  if (settings.customRoadTypes !== customTypes) {
+    State.metadata.set('customRoadTypes', settings.customRoadTypes)
+    State.variables.town.customRoadTypes = settings.customRoadTypes
+    notifyOfNeedToRestart()
   }
 }
 

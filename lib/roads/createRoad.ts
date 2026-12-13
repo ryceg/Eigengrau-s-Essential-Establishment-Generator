@@ -15,7 +15,17 @@ export function createRoad (town: Town, opts?: Partial<Road>): Road {
   // ______ is a ${width} ${type}. It is ${material} which ${is named after | road description }.
   logger.info('Creating a road...')
   const roadPrefix = createRoadName(town)
-  const type = weightedRandomFetcher(town, roadTypes, null, undefined, 'object') as RoadData
+  let type: RoadData
+  if (settings.customRoadTypes && settings.customRoadTypes.trim()) {
+    const customTypes = settings.customRoadTypes.split(',').map(s => s.trim()).filter(s => s.length > 0)
+    const typeRecord = customTypes.reduce((acc, typeName, _index) => {
+      acc[typeName] = { name: typeName, probability: 1 }
+      return acc
+    }, {} as Record<string, RoadData>)
+    type = weightedRandomFetcher(town, typeRecord, null, undefined, 'object') as RoadData
+  } else {
+    type = weightedRandomFetcher(town, roadTypes, null, undefined, 'object') as RoadData
+  }
   const feature = getRoadFeatures(type)
 
   const widthRoll = type.width()
