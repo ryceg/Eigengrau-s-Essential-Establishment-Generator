@@ -48,7 +48,16 @@ export function createRoadName (town: Town): RoadOwnership {
       }
       break
     default:
-      road = weightedRandomFetcher(town, roadNameProperNouns, undefined, undefined, 'object') as ProperNoun
+      if (settings.customRoadNamePrefixes && settings.customRoadNamePrefixes.trim()) {
+        const customPrefixes = settings.customRoadNamePrefixes.split(',').map(s => s.trim()).filter(s => s.length > 0)
+        const prefixRecord = customPrefixes.reduce((acc, prefix, _index) => {
+          acc[prefix] = { probability: 1 }
+          return acc
+        }, {} as Record<string, { probability: number }>)
+        road = weightedRandomFetcher(town, prefixRecord, undefined, undefined, 'object') as ProperNoun
+      } else {
+        road = weightedRandomFetcher(town, roadNameProperNouns, undefined, undefined, 'object') as ProperNoun
+      }
   }
   assign(road, {
     roadNameType: selected
